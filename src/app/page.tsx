@@ -32,6 +32,9 @@ export default function ProfilePage() {
   const [showCancellationModal, setShowCancellationModal] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [jobStatus, setJobStatus] = useState<string | null>(null);
+  const [feedbackText, setFeedbackText] = useState('');
+  const [hasImmigrationLawyer, setHasImmigrationLawyer] = useState<boolean | null>(null);
+  const [visaType, setVisaType] = useState('');
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
@@ -53,12 +56,16 @@ export default function ProfilePage() {
   };
 
   const handleJobStatusResponse = (hasFoundJob: boolean) => {
-    setJobStatus(hasFoundJob ? 'found' : 'still-looking');
-    setCurrentStep(2);
+    if (hasFoundJob) {
+      setJobStatus('found'); // "Yes" selected
+    } else {
+      setJobStatus('not-found'); // "No" selected
+    }
+    setCurrentStep(2); // Both go to Step 2
   };
 
   const handleNextStep = () => {
-    if (currentStep < 3) {
+    if (currentStep < 5) {
       setCurrentStep(currentStep + 1);
     }
   };
@@ -73,17 +80,23 @@ export default function ProfilePage() {
     setShowCancellationModal(false);
     setCurrentStep(1);
     setJobStatus(null);
+    setFeedbackText('');
+    setHasImmigrationLawyer(null);
+    setVisaType('');
   };
 
   const renderProgressBar = () => {
+    // Since case 1 is the initial screen (no step), we need to adjust the step numbers
+    const actualStep = currentStep > 1 ? currentStep - 1 : 1;
     return (
       <div className="flex items-center space-x-2">
         <div className="flex space-x-1">
-          <div className={`w-8 h-2 rounded-full ${currentStep >= 1 ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-          <div className={`w-8 h-2 rounded-full ${currentStep >= 2 ? 'bg-green-500' : 'bg-gray-300'}`}></div>
-          <div className={`w-8 h-2 rounded-full ${currentStep >= 3 ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+          <div className={`w-8 h-2 rounded-full ${actualStep >= 1 ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+          <div className={`w-8 h-2 rounded-full ${actualStep >= 2 ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+          <div className={`w-8 h-2 rounded-full ${actualStep >= 3 ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+          <div className={`w-8 h-2 rounded-full ${actualStep >= 4 ? 'bg-green-500' : 'bg-gray-300'}`}></div>
         </div>
-        <span className="text-sm font-medium text-gray-700">Step {currentStep} of 3</span>
+        <span className="text-sm font-medium text-gray-700">Step {actualStep} of 4</span>
       </div>
     );
   };
@@ -137,73 +150,124 @@ export default function ProfilePage() {
 
       case 2:
         return (
-          <div className="flex flex-col lg:flex-row">
-            {/* Left Section - Step 2 Content */}
-            <div className="flex-1 p-6 lg:p-8 flex flex-col justify-center">
-              <div className="space-y-6">
-                <div className="space-y-3">
-                  <h3 className="text-2xl font-bold text-gray-900">
-                    We helped you land the job, now let's help you secure your visa.
+          <div className="flex flex-col lg:flex-row min-h-screen lg:min-h-screen">
+            {/* Left Section - Step 1 Content */}
+            <div className="flex-1 p-3 sm:p-4 lg:p-6 flex flex-col justify-start py-6">
+              <div className="w-full max-w-full lg:max-w-2xl mx-auto space-y-4 sm:space-y-5">
+                <div className="space-y-2">
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">
+                    Congrats on the new role! 🎉
                   </h3>
                 </div>
                 
-                <div className="space-y-6">
-                  {/* Question 1: Immigration Lawyer */}
-                  <div className="space-y-3">
-                    <p className="text-sm font-medium text-gray-700">
-                      Is your company providing an immigration lawyer to help with your visa?
+                <div className="space-y-4 sm:space-y-5">
+                  {/* Question 1: Did you find this job with MigrateMate? */}
+                  <div className="space-y-2">
+                    <p className="text-sm font-semibold text-gray-800">
+                      Did you find this job with MigrateMate?*
                     </p>
-                    <div className="space-y-2">
-                      <label className="flex items-center space-x-3 cursor-pointer">
-                        <input
-                          type="radio"
-                          name="immigrationLawyer"
-                          value="yes"
-                          defaultChecked
-                          className="w-4 h-4 text-[#8952fc] bg-gray-100 border-gray-300 focus:ring-[#8952fc] focus:ring-2"
-                        />
-                        <span className="text-sm text-gray-700">Yes</span>
-                      </label>
-                      <label className="flex items-center space-x-3 cursor-pointer">
-                        <input
-                          type="radio"
-                          name="immigrationLawyer"
-                          value="no"
-                          className="w-4 h-4 text-[#8952fc] bg-gray-100 border-gray-300 focus:ring-[#8952fc] focus:ring-2"
-                        />
-                        <span className="text-sm text-gray-700">No</span>
-                      </label>
+                    <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
+                      <button
+                        onClick={() => setJobStatus('found')}
+                        className={`w-full sm:w-auto px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg border-2 font-medium text-sm transition-all duration-200 shadow-sm hover:shadow-md ${
+                          jobStatus === 'found' 
+                            ? 'bg-blue-50 border-blue-300 text-blue-800 shadow-md' 
+                            : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50'
+                        }`}
+                      >
+                        Yes
+                      </button>
+                      <button
+                        onClick={() => setJobStatus('not-found')}
+                        className={`w-full sm:w-auto px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg border-2 font-medium text-sm transition-all duration-200 shadow-sm hover:shadow-md ${
+                          jobStatus === 'not-found' 
+                            ? 'bg-blue-50 border-blue-300 text-blue-800 shadow-md' 
+                            : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50'
+                        }`}
+                      >
+                        No
+                      </button>
                     </div>
                   </div>
 
-                  {/* Question 2: Visa Type */}
-                  <div className="space-y-3">
-                    <p className="text-sm font-medium text-gray-700">
-                      What visa will you be applying for?*
+                  {/* Question 2: How many roles did you apply for through Migrate Mate? */}
+                  <div className="space-y-2">
+                    <p className="text-sm font-semibold text-gray-800">
+                      How many roles did you <span className="underline decoration-2 underline-offset-2">apply</span> for through Migrate Mate?*
                     </p>
-                    <input
-                      type="text"
-                      placeholder="Enter visa type"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8952fc] focus:border-[#8952fc] outline-none transition-colors"
-                    />
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                        0
+                      </button>
+                      <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                        1 - 5
+                      </button>
+                      <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                        6 - 20
+                      </button>
+                      <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                        20+
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Question 3: How many companies did you email directly? */}
+                  <div className="space-y-2">
+                    <p className="text-sm font-semibold text-gray-800">
+                      How many companies did you <span className="underline decoration-2 underline-offset-2">email</span> directly?*
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                        0
+                      </button>
+                      <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                        1 - 5
+                      </button>
+                      <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                        6 - 20
+                      </button>
+                      <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                        20+
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Question 4: How many different companies did you interview with? */}
+                  <div className="space-y-2">
+                    <p className="text-sm font-semibold text-gray-800">
+                      How many different companies did you <span className="underline decoration-2 underline-offset-2">interview</span> with?*
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                        0
+                      </button>
+                      <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                        1 - 2
+                      </button>
+                      <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                        3 - 5
+                      </button>
+                      <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                        5+
+                      </button>
+                    </div>
                   </div>
                 </div>
                 
-                <div className="space-y-3 pt-4">
+                <div className="space-y-2 pt-3">
                   <button
                     onClick={handleNextStep}
-                    className="w-full px-6 py-3 bg-gray-300 text-gray-600 font-medium rounded-lg cursor-not-allowed"
-                    disabled
+                    className="w-full px-6 sm:px-8 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold text-sm rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 hover:from-blue-600 hover:to-blue-700 transform hover:-translate-y-0.5"
                   >
-                    Complete cancellation
+                    Continue
                   </button>
                 </div>
               </div>
             </div>
 
             {/* Right Section - Image */}
-            <div className="flex-1 bg-gray-100 lg:bg-transparent">
-              <div className="h-64 lg:h-full bg-cover bg-center bg-no-repeat rounded-b-lg lg:rounded-none" 
+            <div className="flex-1 bg-gray-100 lg:bg-transparent order-first lg:order-last">
+              <div className="h-40 sm:h-48 lg:h-full bg-cover bg-center bg-no-repeat rounded-t-lg lg:rounded-t-none lg:rounded-last shadow-inner" 
                    style={{
                      backgroundImage: 'url("https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80")'
                    }}>
@@ -213,32 +277,278 @@ export default function ProfilePage() {
         );
 
       case 3:
+        if (jobStatus === 'not-found') {
+          // Step 2: When user selected "No" - Show feedback form
+          return (
+            <div className="flex flex-col lg:flex-row min-h-screen lg:min-h-screen">
+              {/* Left Section - Step 2 Content */}
+              <div className="flex-1 p-3 sm:p-4 lg:p-6 flex flex-col justify-start py-6">
+                <div className="w-full max-w-full lg:max-w-2xl mx-auto space-y-4 sm:space-y-5">
+                  <div className="space-y-2">
+                    <h3 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">
+                      What's one thing you wish we could've helped you with?
+                    </h3>
+                    <p className="text-sm text-gray-600">
+                      We're always looking to improve, your thoughts can help us make Migrate Mate more useful for others.*
+                    </p>
+                  </div>
+                  
+                  <div className="space-y-4 sm:space-y-5">
+                    {/* Text Input Area */}
+                    <div className="space-y-2">
+                      <textarea
+                        placeholder="Share your thoughts here..."
+                        value={feedbackText}
+                        onChange={(e) => setFeedbackText(e.target.value)}
+                        className={`w-full h-32 sm:h-40 px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-200 resize-none ${
+                          feedbackText.length >= 25 
+                            ? 'border-green-300 focus:border-green-500 focus:ring-green-500' 
+                            : 'border-gray-200'
+                        }`}
+                        rows={6}
+                      />
+                      <div className="flex justify-end">
+                        <span className={`text-xs ${
+                          feedbackText.length >= 25 
+                            ? 'text-green-600 font-medium' 
+                            : 'text-gray-500'
+                        }`}>
+                          Min 25 characters ({feedbackText.length}/25)
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2 pt-3">
+                    <button
+                      onClick={handleNextStep}
+                      className={`w-full px-6 sm:px-8 py-3 font-medium text-sm rounded-lg transition-all duration-200 ${
+                        feedbackText.length >= 25
+                          ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg hover:shadow-xl hover:from-blue-600 hover:to-blue-700 transform hover:-translate-y-0.5'
+                          : 'bg-gray-300 text-gray-600 cursor-not-allowed'
+                      }`}
+                      disabled={feedbackText.length < 25}
+                    >
+                      Continue
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Section - Image */}
+              <div className="flex-1 bg-gray-100 lg:bg-transparent order-first lg:order-last">
+                <div className="h-40 sm:h-48 lg:h-full bg-cover bg-center bg-no-repeat rounded-t-lg lg:rounded-t-none lg:rounded-l-none shadow-inner" 
+                     style={{
+                       backgroundImage: 'url("https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80")'
+                     }}>
+                </div>
+              </div>
+            </div>
+          );
+        } else {
+          // Step 2: When user selected "Yes" - Show improvement questions
+          return (
+            <div className="flex flex-col lg:flex-row min-h-screen lg:min-h-screen">
+              {/* Left Section - Step 2 Content */}
+              <div className="flex-1 p-3 sm:p-4 lg:p-6 flex flex-col justify-start py-6">
+                <div className="w-full max-w-full lg:max-w-2xl mx-auto space-y-4 sm:space-y-5">
+                  <div className="space-y-2">
+                    <h3 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">
+                      We understand finding a job can be challenging.
+                    </h3>
+                  </div>
+                  
+                  <div className="space-y-4 sm:space-y-5">
+                    {/* Question 1: What challenges did you face? */}
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-gray-800">
+                        What challenges did you face in your job search?*
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                          Limited job opportunities
+                        </button>
+                        <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                          Resume not getting noticed
+                        </button>
+                        <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                          Interview preparation
+                        </button>
+                        <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                          Other
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Question 2: How can we improve our service? */}
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-gray-800">
+                        How can we improve our service to better help job seekers?*
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                          More job postings
+                        </button>
+                        <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                          Better matching algorithm
+                        </button>
+                        <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                          Career coaching
+                        </button>
+                        <button className="w-full px-2 sm:px-3 py-2.5 sm:py-3 rounded-lg border-2 border-gray-200 bg-white text-gray-700 font-medium text-xs hover:border-gray-300 hover:bg-gray-50 transition-all duration-200 shadow-sm hover:shadow-md">
+                          Networking events
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2 pt-3">
+                    <button
+                      onClick={handleNextStep}
+                      className="w-full px-6 sm:px-8 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold text-sm rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 hover:from-blue-600 hover:to-blue-700 transform hover:-translate-y-0.5"
+                    >
+                      Continue
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Section - Image */}
+              <div className="flex-1 bg-gray-100 lg:bg-transparent order-first lg:order-last">
+                <div className="h-40 sm:h-48 lg:h-full bg-cover bg-center bg-no-repeat rounded-t-lg lg:rounded-t-none lg:rounded-l-none shadow-inner" 
+                     style={{
+                       backgroundImage: 'url("https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80")'
+                     }}>
+                </div>
+              </div>
+            </div>
+          );
+        }
+        break;
+
+      case 4:
+        // Step 3: Visa Assistance Screen
         return (
-          <div className="flex flex-col lg:flex-row">
+          <div className="flex flex-col lg:flex-row min-h-screen lg:min-h-screen">
             {/* Left Section - Step 3 Content */}
-            <div className="flex-1 p-6 lg:p-8 flex flex-col justify-center">
-              <div className="space-y-6">
-                <div className="space-y-3">
-                  <h3 className="text-2xl font-bold text-gray-900">Final Step</h3>
-                  <p className="text-lg text-gray-700">
-                    We're sorry to see you go. Please let us know the reason for cancellation.
+            <div className="flex-1 p-3 sm:p-4 lg:p-6 flex flex-col justify-start py-6">
+              <div className="w-full max-w-full lg:max-w-2xl mx-auto space-y-4 sm:space-y-5">
+                <div className="space-y-2">
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">
+                    You landed the job! That's what we live for.
+                  </h3>
+                  <p className="text-lg text-gray-700 italic font-semibold">
+                    Even if it wasn't through Migrate Mate, let us help get your visa sorted.
                   </p>
                 </div>
                 
-                <div className="space-y-3 pt-4">
+                <div className="space-y-4 sm:space-y-5">
+                  {/* Question 1: Immigration Lawyer */}
+                  <div className="space-y-2">
+                    <p className="text-sm font-semibold text-gray-800">
+                      Is your company providing an immigration lawyer to help with your visa?
+                    </p>
+                    <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
+                      <label className="flex items-center space-x-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="immigrationLawyer"
+                          value="yes"
+                          checked={hasImmigrationLawyer === true}
+                          onChange={() => setHasImmigrationLawyer(true)}
+                          className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 focus:ring-2"
+                        />
+                        <span className="text-sm font-medium text-gray-700">Yes</span>
+                      </label>
+                      <label className="flex items-center space-x-2 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="immigrationLawyer"
+                          value="no"
+                          checked={hasImmigrationLawyer === false}
+                          onChange={() => setHasImmigrationLawyer(false)}
+                          className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 focus:ring-2"
+                        />
+                        <span className="text-sm font-medium text-gray-700">No</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Show visa question only when immigration lawyer option is selected */}
+                  {hasImmigrationLawyer !== null && (
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-gray-800">
+                        {hasImmigrationLawyer 
+                          ? "What visa will you be applying for?*"
+                          : "We can connect you with one of our trusted partners. Which visa would you like to apply for?*"
+                        }
+                      </p>
+                      <input
+                        type="text"
+                        placeholder="Enter visa type..."
+                        value={visaType}
+                        onChange={(e) => setVisaType(e.target.value)}
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all duration-200"
+                      />
+                    </div>
+                  )}
+                </div>
+                
+                {/* Show Complete cancellation button only when both immigration lawyer option and visa type are provided */}
+                {hasImmigrationLawyer !== null && visaType.trim().length > 0 && (
+                  <div className="space-y-2 pt-3">
+                    <button
+                      onClick={handleNextStep}
+                      className="w-full px-6 sm:px-8 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold text-sm rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 hover:from-blue-600 hover:to-blue-700 transform hover:-translate-y-0.5"
+                    >
+                      Complete cancellation
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Right Section - Image */}
+            <div className="flex-1 bg-gray-100 lg:bg-transparent order-first lg:order-last">
+              <div className="h-40 sm:h-48 lg:h-full bg-cover bg-center bg-no-repeat rounded-t-lg lg:rounded-t-none lg:rounded-l-none shadow-inner" 
+                   style={{
+                     backgroundImage: 'url("https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80")'
+                   }}>
+              </div>
+            </div>
+          </div>
+        );
+
+      case 5:
+        // Final Completion Screen
+        return (
+          <div className="flex flex-col lg:flex-row min-h-screen lg:min-h-screen">
+            {/* Left Section - Completion Content */}
+            <div className="flex-1 p-3 sm:p-4 lg:p-6 flex flex-col justify-start py-6">
+              <div className="w-full max-w-full lg:max-w-2xl mx-auto space-y-4 sm:space-y-5">
+                <div className="space-y-2">
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">
+                    All done, your cancellation's been processed.
+                  </h3>
+                  <p className="text-sm text-gray-600">
+                    We're stoked to hear you've landed a job and sorted your visa. Big congrats from the team. 🙌
+                  </p>
+                </div>
+                
+                <div className="space-y-2 pt-3">
                   <button
                     onClick={handleCloseModal}
-                    className="w-full px-6 py-3 bg-[#8952fc] text-white font-medium rounded-lg hover:bg-[#7b40fc] transition-colors"
+                    className="w-full px-6 sm:px-8 py-3 bg-[#8952fc] text-white font-semibold text-sm rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 hover:bg-[#7b40fc] transform hover:-translate-y-0.5"
                   >
-                    Complete Cancellation
+                    Finish
                   </button>
                 </div>
               </div>
             </div>
 
             {/* Right Section - Image */}
-            <div className="flex-1 bg-gray-100 lg:bg-transparent">
-              <div className="h-64 lg:h-full bg-cover bg-center bg-no-repeat rounded-b-lg lg:rounded-none" 
+            <div className="flex-1 bg-gray-100 lg:bg-transparent order-first lg:order-last">
+              <div className="h-40 sm:h-48 lg:h-full bg-cover bg-center bg-no-repeat rounded-t-lg lg:rounded-t-none lg:rounded-l-none shadow-inner" 
                    style={{
                      backgroundImage: 'url("https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80")'
                    }}>
@@ -497,7 +807,7 @@ export default function ProfilePage() {
               </div>
               
               <div className="flex items-center space-x-4">
-                {renderProgressBar()}
+                {currentStep > 1 && renderProgressBar()}
                 <button
                   onClick={handleCloseModal}
                   className="text-gray-400 hover:text-gray-600 transition-colors"
